@@ -57,7 +57,8 @@ CHROOT_DIR="${ROOT_DIR}/source/build-chroots"
 CHROOT_TARBALL="${CHROOT_DIR}/trixie-amd64-${DEBIAN_SNAPSHOT}-sbuild.tar.zst"
 DSC_FILE="${CACHE_DIR}/netcfg_${NETCFG_UPSTREAM_VERSION}.dsc"
 SOURCE_FILE="${CACHE_DIR}/netcfg_${NETCFG_UPSTREAM_VERSION}.tar.xz"
-UPSTREAM_BASE_URL="https://deb.debian.org/debian/pool/main/n/netcfg"
+# Keep this source available after newer netcfg versions replace it in the live pool.
+UPSTREAM_BASE_URL="${DEBIAN_MIRROR}/pool/main/n/netcfg"
 UDEB_ARTIFACT="${ARTIFACT_DIR}/netcfg_${NETCFG_BACKPORT_VERSION}_amd64.udeb"
 
 BUILD_BACKEND="${NETCFG_BUILD_BACKEND:-auto}"
@@ -345,8 +346,13 @@ download_if_missing()
     fi
 
     rm -f "${partial}"
-    curl --fail --location --retry 3 --retry-all-errors --retry-delay 2 \
-        --output "${partial}" "${url}"
+    echo "Downloading ${url}..."
+    if ! curl --fail --location --retry 3 --retry-delay 2 \
+        --output "${partial}" "${url}"; then
+        rm -f "${partial}"
+        echo "ERROR: Could not download ${url}." >&2
+        exit 1
+    fi
     verify_sha256 "${partial}" "${expected}"
     mv "${partial}" "${destination}"
 }
