@@ -5,8 +5,8 @@
 #
 # ------------------------------------------------------------------------------------------
 # File:        build-debian-netinst-iso.sh
-# Revision:    r13
-# Modified:    2026-11-09
+# Revision:    r14
+# Modified:    2026-12-12
 # Author:      Andrew J. Moore
 # License:     Zero-Clause BSD (0BSD)
 # Source:      https://github.com/bobapplemac/debian-netinst-customizer
@@ -73,6 +73,7 @@ OEM_DIR="${CONFIG_DIR}/OEM"
 
 REQUIRED_OEM_FILES=(
     "debian.sources"
+    "partman-guided.sh"
     "update-login-banner.sh"
     "update-login-banner.service"
 )

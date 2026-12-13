@@ -188,9 +188,17 @@ The supplied configuration is designed to remain interactive for selected values
 - Hostname
 - Domain name
 - Root password
-- Target installation disk
+- Target installation disk and destructive-write confirmation
 
-Comments in the preseed file show how those values can instead be given defaults or fully preseeded.
+The automated entries open Debian's disk selector, even with one eligible
+disk. After selection, the installer applies the `boot-root` recipe and
+asks before writing. The recipe creates a GPT with an approximately 1 GB
+EFI System Partition and a root partition that fills the rest of the disk.
+To retry after backing out, select **Partition disks** from the installer
+main menu. See the [r14 partitioning notes](docs/partitioning-r14.md).
+
+Comments in the preseed file show how to supply defaults for the hostname,
+domain name, and root password.
 
 The root filesystem type is selected from the custom GRUB menu and passed to Debian Installer using:
 
@@ -224,6 +232,7 @@ The supplied build configuration expects:
 
 ```text
 debian.sources
+partman-guided.sh
 update-login-banner.sh
 update-login-banner.service
 ```
