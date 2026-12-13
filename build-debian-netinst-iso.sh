@@ -5,7 +5,7 @@
 #
 # ------------------------------------------------------------------------------------------
 # File:        build-debian-netinst-iso.sh
-# Revision:    r14
+# Revision:    r15
 # Modified:    2026-12-12
 # Author:      Andrew J. Moore
 # License:     Zero-Clause BSD (0BSD)
@@ -74,6 +74,8 @@ OEM_DIR="${CONFIG_DIR}/OEM"
 REQUIRED_OEM_FILES=(
     "debian.sources"
     "partman-guided.sh"
+    "provision-swapfile.sh"
+    "swapfile.templates"
     "update-login-banner.sh"
     "update-login-banner.service"
 )

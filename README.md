@@ -189,6 +189,7 @@ The supplied configuration is designed to remain interactive for selected values
 - Domain name
 - Root password
 - Target installation disk and destructive-write confirmation
+- Optional swap file and its size
 
 The automated entries open Debian's disk selector, even with one eligible
 disk. After selection, the installer applies the `boot-root` recipe and
@@ -196,6 +197,21 @@ asks before writing. The recipe creates a GPT with an approximately 1 GB
 EFI System Partition and a root partition that fills the rest of the disk.
 To retry after backing out, select **Partition disks** from the installer
 main menu. See the [r14 partitioning notes](docs/partitioning-r14.md).
+
+Before rebooting, the automated UEFI installer asks **Create a swap file?**
+with **No** selected by default. Choosing **Yes** opens an editable size
+field. The suggestion depends on the RAM detected by the installer.
+
+| Detected RAM | Suggested swap file |
+| --- | --- |
+| Under 1 GiB | 512 MiB |
+| 1 GiB to under 1.5 GiB | 1 GiB |
+| 1.5 GiB to under 8 GiB | 2 GiB |
+| 8 GiB or more | 4 GiB |
+
+The installer reduces the suggestion as needed to leave at least 1 GiB free
+on the installed root filesystem. Debian activates the file on first boot.
+Hibernation needs separate resume configuration and sizing.
 
 Comments in the preseed file show how to supply defaults for the hostname,
 domain name, and root password.
@@ -233,6 +249,8 @@ The supplied build configuration expects:
 ```text
 debian.sources
 partman-guided.sh
+provision-swapfile.sh
+swapfile.templates
 update-login-banner.sh
 update-login-banner.service
 ```

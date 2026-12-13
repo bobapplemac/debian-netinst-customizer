@@ -1,5 +1,12 @@
 # Changelog
 
+## r15 (2026-12-12)
+
+- Offer an optional swap file through native Debian Installer dialogs on
+  both automated UEFI boot entries. The installer suggests an editable
+  size based on detected RAM and available space. The file is activated on
+  first boot.
+
 ## r14 (2026-12-12)
 
 - Open Debian's native disk selector from both automated boot entries,

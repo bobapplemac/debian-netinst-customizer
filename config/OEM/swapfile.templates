@@ -1,0 +1,23 @@
+Template: netinst-customizer/swapfile
+Type: boolean
+Default: false
+Description: Create a swap file?
+ The swap file uses space on the installed system's root filesystem and
+ becomes available when Debian boots.
+
+Template: netinst-customizer/swapfile_size
+Type: string
+Description: Swap file size in MiB:
+ Enter a whole number from 1 to ${MAX_SIZE}. The suggested size is
+ ${SUGGESTED_SIZE} MiB. At least 1 GiB of free space will remain on the
+ root filesystem.
+
+Template: netinst-customizer/swapfile_invalid_size
+Type: error
+Description: Invalid swap file size
+ Enter a whole number from 1 to ${MAX_SIZE} MiB.
+
+Template: netinst-customizer/swapfile_failed
+Type: error
+Description: Could not create a swap file
+ Debian will finish installing without a new swap file.
