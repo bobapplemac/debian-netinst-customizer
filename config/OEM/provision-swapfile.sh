@@ -4,10 +4,21 @@
 
 swapfile=/target/swapfile
 fstab=/target/etc/fstab
+requested_size=/var/lib/netinst-customizer-swapfile-size
 enable_question=netinst-customizer/swapfile
 size_question=netinst-customizer/swapfile_size
 invalid_size=netinst-customizer/swapfile_invalid_size
 failed=netinst-customizer/swapfile_failed
+
+available_swap_mib() {
+    grep -qE '^[^ ]+ /target ' /proc/mounts && [ -f "$fstab" ] || return 1
+    LC_ALL=C df -Pk /target | awk 'NR == 2 { print int($4 / 1024) - 1024 }'
+}
+
+show_failure() {
+    db_input critical "$failed" || true
+    db_go || true
+}
 
 create_swapfile() (
     # Stage both files before publishing the swap file and its fstab entry.
@@ -34,6 +45,8 @@ create_swapfile() (
 swapfile_prompt() {
     local max_size memory_mib suggested_size size
 
+    rm -f "$requested_size" || return 1
+
     # Leave a previously configured swap file alone when finish-install is retried.
     if [ -f "$swapfile" ] &&
         grep -Eq '^[[:space:]]*/swapfile[[:space:]]+[^[:space:]]+[[:space:]]+swap([[:space:]]|$)' "$fstab"; then
@@ -48,9 +61,7 @@ swapfile_prompt() {
         db_get "$enable_question" || return 1
         [ "$RET" = true ] || return 0
 
-        # Measure the installed root filesystem after packages and OEM setup.
-        grep -qE '^[^ ]+ /target ' /proc/mounts && [ -f "$fstab" ] || break
-        max_size=$(LC_ALL=C df -Pk /target | awk 'NR == 2 { print int($4 / 1024) - 1024 }')
+        max_size=$(available_swap_mib) || break
         [ "${max_size:-0}" -gt 0 ] || break
         memory_mib=$(awk '/^MemTotal:/ { print int($2 / 1024); exit }' /proc/meminfo)
         if [ "${memory_mib:-0}" -lt 1024 ]; then
@@ -80,8 +91,8 @@ swapfile_prompt() {
                 ''|*[!0-9]*) size=0 ;;
             esac
             if [ "$size" -ge 1 ] && [ "$size" -le "$max_size" ]; then
-                create_swapfile "$size" && return 0
-                break 2
+                (umask 077; printf '%s\n' "$size" > "$requested_size")
+                return $?
             fi
             db_fset "$invalid_size" seen false || return 1
             db_input critical "$invalid_size" || true
@@ -91,11 +102,29 @@ swapfile_prompt() {
         db_fset "$enable_question" seen false || return 1
     done
 
-    db_input critical "$failed" || true
-    db_go || true
+    show_failure
 }
 
-swapfile_prompt
-result=$?
-db_capb || true
-exit "$result"
+case "${1:-}" in
+    ask)
+        swapfile_prompt
+        result=$?
+        db_capb || true
+        exit "$result"
+        ;;
+    apply)
+        [ -f "$requested_size" ] || exit 0
+        read -r size < "$requested_size" || exit 1
+        rm -f "$requested_size" || exit 1
+
+        # OEM setup and package installation may have used space since the prompt.
+        max_size=$(available_swap_mib) || max_size=0
+        if ! [ "$size" -ge 1 ] || ! [ "$size" -le "${max_size:-0}" ] ||
+            ! create_swapfile "$size"; then
+            show_failure
+        fi
+        ;;
+    *)
+        exit 2
+        ;;
+esac
